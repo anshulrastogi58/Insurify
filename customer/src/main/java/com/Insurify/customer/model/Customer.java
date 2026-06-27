@@ -22,6 +22,8 @@ public class Customer {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer customerId;
 	
+	private String email;
+	
 	private String name;
 	
 	private Integer age;
