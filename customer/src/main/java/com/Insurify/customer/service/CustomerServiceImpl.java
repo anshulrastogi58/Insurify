@@ -56,6 +56,7 @@ public class CustomerServiceImpl implements CustomerService{
 		userRepo.save(Users.builder()
 						.username(details.getEmail())
 						.password(encoder.encode(details.getPassword()))
+						.enabled(true)
 						.build());
 		
 		rolesRepo.save(UserRoles.builder()

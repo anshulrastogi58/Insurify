@@ -17,7 +17,6 @@ public class CustRequestDto {
 	private String name;
 	
 	@NotNull(message = "{Age.cannot.be.null}")
-	@Pattern(regexp="//d{10}")
 	private Integer age;
 	
 	@Email

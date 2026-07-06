@@ -16,17 +16,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 	
-	@Autowired
-	DataSource datasource; 
 	
-	@Autowired
-	BCryptPasswordEncoder encoder;
-	
-	@Bean
-	public BCryptPasswordEncoder encoder()
-	{
-		return new BCryptPasswordEncoder();
-	}
 	
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -42,6 +32,12 @@ public class SecurityConfig {
 		
 		return http.build();
 	}
+	
+	@Autowired
+	DataSource datasource; 
+	
+	@Autowired
+	BCryptPasswordEncoder encoder;
 	
 	@Autowired
 	public void configureGlobal(AuthenticationManagerBuilder auth)
