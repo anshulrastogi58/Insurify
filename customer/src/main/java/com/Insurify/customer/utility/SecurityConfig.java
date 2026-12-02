@@ -12,8 +12,11 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -60,12 +63,20 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http)
 	{
-		http.authorizeHttpRequests(authorize -> authorize
-				.requestMatchers("/customers/create").permitAll()
-				.requestMatchers("/customers/*").hasAnyRole("CUSTOMER")
+		JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+		authorities.setAuthoritiesClaimName("roles"); // read roles from our "roles" claim
+		authorities.setAuthorityPrefix("");  //DB values already look like ROLE_CUSTOMER
+		JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
+		jwtConverter.setJwtGrantedAuthoritiesConverter(authorities);
+		
+		
+		
+		http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+		.authorizeHttpRequests(authorize -> authorize
+				.requestMatchers("/customers/create","/auth/login","/.well-known/jwks.json").permitAll()
+				.requestMatchers("/customers/**").hasAnyRole("CUSTOMER")
 				.anyRequest().authenticated())
-		.httpBasic(Customizer.withDefaults())
-		.formLogin(Customizer.withDefaults());
+		.oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter)));
 		
 		http.csrf(csrf -> csrf.disable());
 		
