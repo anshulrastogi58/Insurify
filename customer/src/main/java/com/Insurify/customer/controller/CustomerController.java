@@ -31,7 +31,7 @@ public class CustomerController {
 	CustomerService custService;
 	
 	@GetMapping(value = "/{customerId}")
-	public ResponseEntity<CustomerDto> displayCustomer(@PathVariable ("customerId" )Integer customerId, @org.springframework.security.core.annotation.AuthenticationPrincipal Jwt jwt) throws CustomerNotFoundException, AccessDeniedException
+	public ResponseEntity<CustomerDto> displayCustomer(@PathVariable ("customerId" )Long customerId, @org.springframework.security.core.annotation.AuthenticationPrincipal Jwt jwt) throws CustomerNotFoundException, AccessDeniedException
 	{
 		Number mine = jwt.getClaim("customerId");
 		if(mine == null || mine.intValue() != customerId)
@@ -42,9 +42,9 @@ public class CustomerController {
 	}
 	
 	@PostMapping(value = "/create")
-	public ResponseEntity<Integer> createCustomer(@Valid @RequestBody CustRequestDto details )
+	public ResponseEntity<Long> createCustomer(@Valid @RequestBody CustRequestDto details )
 	{
-		return new ResponseEntity<Integer>(custService.createCustomer(details), HttpStatus.CREATED);
+		return new ResponseEntity<Long>(custService.createCustomer(details), HttpStatus.CREATED);
 	}
 	
 

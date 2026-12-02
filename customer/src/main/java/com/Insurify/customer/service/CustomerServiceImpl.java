@@ -38,7 +38,7 @@ public class CustomerServiceImpl implements CustomerService{
 	
 	
 	@Override
-	public CustomerDto displayCustomer(Integer customerId) throws CustomerNotFoundException {
+	public CustomerDto displayCustomer(Long customerId) throws CustomerNotFoundException {
 		
 		Optional<Customer> customer = custRepo.findById(customerId);
 		
@@ -51,16 +51,18 @@ public class CustomerServiceImpl implements CustomerService{
 	
 
 	@Override
-	public Integer createCustomer(CustRequestDto details) {
+	public Long createCustomer(CustRequestDto details) {
 		
-		userRepo.save(Users.builder()
-						.username(details.getEmail())
+		String email = details.getEmail();
+		
+		Users user = userRepo.save(Users.builder()
+						.username(email)
 						.password(encoder.encode(details.getPassword()))
 						.enabled(true)
 						.build());
 		
 		rolesRepo.save(UserRoles.builder()
-							.username(details.getEmail())
+							.users(user)
 							.role("ROLE_CUSTOMER")
 							.build());
 		

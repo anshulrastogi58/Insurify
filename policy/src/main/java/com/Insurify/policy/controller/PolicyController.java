@@ -7,6 +7,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,25 +41,39 @@ public class PolicyController {
 	
 	//get the policy by entering last three digits of the policy Number
 	@GetMapping(value = "/{policyNumber}")
-	public ResponseEntity<PolicyDto> getPolicyByNumber(@PathVariable("policyNumber") Integer policyNumber)
+	public ResponseEntity<PolicyDto> getPolicyByNumber(@PathVariable("policyNumber") Integer policyNumber, @AuthenticationPrincipal Jwt jwt)
 	{	logger.info("Request for policy with id {}", policyNumber);
-		return new ResponseEntity<PolicyDto>(service.getPolicy(policyNumber),HttpStatus.ACCEPTED);
+		PolicyDto dto = service.getPolicy(policyNumber);
+		requireOwnerOrStaff(jwt, dto.getUserId());
+		return new ResponseEntity<PolicyDto>(dto,HttpStatus.ACCEPTED);
 	}
 	
 	
 	//get all policies for a particular user
 	@GetMapping(value = "/user/{userId}")
-	public ResponseEntity<List<PolicyDto>> getPolicyByUser(@PathVariable("userId") Integer userId)
+	public ResponseEntity<List<PolicyDto>> getPolicyByUser(@PathVariable("userId") Integer userId, @AuthenticationPrincipal Jwt jwt)
 	{	logger.info("Request for policy for user id {}", userId);
+		requireOwnerOrStaff(jwt, userId.longValue());
 		return new ResponseEntity<List<PolicyDto>>(service.getPolicyByUserId(userId),HttpStatus.ACCEPTED);
 	}
 
 	
+	private void requireOwnerOrStaff(Jwt jwt, Long ownerId) {
+		List<String> roles = jwt.getClaimAsStringList("roles");
+		boolean staff = roles != null && (roles.contains("ROLE_AGENT") || roles.contains("ROLE_ADMIN"));
+		Number me = jwt.getClaim("customerId");
+		boolean owner = me != null && ownerId != null && me.longValue() == ownerId;
+		if (!staff && !owner) throw new AccessDeniedException("Forbidden");
+		
+	}
+
+
 	//Request for new policy creation
 	@PostMapping(value = "/create")
-	public ResponseEntity<String> createPolicy(@RequestBody PolicyReqDto policyReq)
+	public ResponseEntity<String> createPolicy(@RequestBody PolicyReqDto policyReq, @AuthenticationPrincipal Jwt jwt)
 	{
 		logger.info("Request for new Policy");
+		requireOwnerOrStaff(jwt, policyReq.getUserId());
 		return new ResponseEntity<String>(service.createPolicy(policyReq),HttpStatus.CREATED);
 	}
 }

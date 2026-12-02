@@ -19,7 +19,7 @@ public class CustRequestDto {
 	@NotNull(message = "{Age.cannot.be.null}")
 	private Integer age;
 	
-	@Email
+	@Email (message = "{Invalid.email}")
 	private String email;
 	
 	private String password;

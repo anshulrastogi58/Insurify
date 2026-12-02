@@ -50,21 +50,21 @@ class CustomerApplicationTests {
 	public void validDisplayCustomerTest() throws CustomerNotFoundException {
 		Customer customer = Customer.builder()
 							.age(20)
-							.customerId(1)
+							.customerId(1L)
 							.email("abc@gmail.com")
 							.name("ABC")
 							.build();
 		
 		CustomerDto custDto = CustomerDto.builder()
 								.age(20)
-								.customerId(1)
+								.customerId(1L)
 								.email("abc@gmail.com")
 								.name("ABC")
 								.build();
 		
-		Mockito.when(custRepo.findById(1)).thenReturn(Optional.ofNullable(customer));
+		Mockito.when(custRepo.findById(1L)).thenReturn(Optional.ofNullable(customer));
 		
-		CustomerDto actual = service.displayCustomer(1);
+		CustomerDto actual = service.displayCustomer(1L);
 		
 		Assertions.assertEquals(custDto, actual);
 		
@@ -72,9 +72,9 @@ class CustomerApplicationTests {
 	
 	@Test
 	public void invalidDisplayCustomerTest() throws CustomerNotFoundException{
-		Mockito.when(custRepo.findById(1)).thenReturn(Optional.empty());
+		Mockito.when(custRepo.findById(1L)).thenReturn(Optional.empty());
 		
-		CustomerNotFoundException actual = Assertions.assertThrows(CustomerNotFoundException.class, () -> service.displayCustomer(1));
+		CustomerNotFoundException actual = Assertions.assertThrows(CustomerNotFoundException.class, () -> service.displayCustomer(1L));
 		Assertions.assertEquals("Customer Not found in the Records", actual.getMessage());
 	}
 	
@@ -96,14 +96,14 @@ class CustomerApplicationTests {
 						.age(45)
 						.email("abc@gmail.com")
 						.name("Abc")
-						.customerId(23)
+						.customerId(23L)
 						.build();
 		
 		Mockito.when(encoder.encode("Abc1234")).thenReturn("encodedPassword");
 		
 		Mockito.when(custRepo.save(Mockito.any(Customer.class))).thenReturn(savedCustomer);
 		
-		Integer custId = service.createCustomer(dto);
+		Long custId = service.createCustomer(dto);
 		
 		Assertions.assertEquals(23, custId);
 		
@@ -127,7 +127,7 @@ class CustomerApplicationTests {
 				.age(45)
 				.email("abc@gmail.com")
 				.name("Abc")
-				.customerId(23)
+				.customerId(23L)
 				.build();
 		
 		
