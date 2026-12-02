@@ -13,9 +13,5 @@ public class CustomerApplication {
 	}
 
 
-	@Bean
-	public BCryptPasswordEncoder encoder()
-	{
-		return new BCryptPasswordEncoder();
-	}
+
 }

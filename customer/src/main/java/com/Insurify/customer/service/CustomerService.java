@@ -10,9 +10,9 @@ public interface CustomerService {
 	
 	public CustomerDto convertToDto(Customer customer);
 	
-	public CustomerDto displayCustomer(Integer customerId) throws CustomerNotFoundException;
+	public CustomerDto displayCustomer(Long customerId) throws CustomerNotFoundException;
 	
-	public Integer createCustomer(CustRequestDto details);
+	public Long createCustomer(CustRequestDto details);
 	
 	public Customer convertToModel(CustRequestDto details);
 

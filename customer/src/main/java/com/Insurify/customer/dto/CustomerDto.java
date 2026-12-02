@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CustomerDto {
 	
-private Integer customerId;
+private Long customerId;
 
 	private String email;
 	
