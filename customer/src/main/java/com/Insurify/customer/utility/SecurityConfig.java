@@ -27,8 +27,13 @@ public class SecurityConfig {
 	@Autowired
 	DataSource datasource; 
 	
-	@Autowired
-	BCryptPasswordEncoder encoder;
+	
+	
+	@Bean
+	public BCryptPasswordEncoder encoder()
+	{
+		return new BCryptPasswordEncoder();
+	}
 	
 	@Bean
 	public UserDetailsService userDetailsService()
@@ -47,7 +52,7 @@ public class SecurityConfig {
 	{
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService());
 		
-		provider.setPasswordEncoder(encoder);
+		provider.setPasswordEncoder(encoder());
 		
 		return provider;
 		

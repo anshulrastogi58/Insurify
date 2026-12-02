@@ -37,7 +37,7 @@ public class JwtConfig {
 	@Value("${jwt.key-id}") private String keyId;
 	
 	@Bean
-	RSAPrivateKey privateKey(@Value("$jwt.private-key") Resource res) throws IOException {
+	RSAPrivateKey privateKey(@Value("${jwt.private-key}") Resource res) throws IOException {
 		try (InputStream in = res.getInputStream())
 				{return RsaKeyConverters.pkcs8().convert(in);}
 		
